@@ -58,43 +58,28 @@ namespace AhoCorasick.Net
             return false;
         }
 
-        // todo copy paste from Contains method: Refactor!
-        // todo check performance 
         public IEnumerable<KeyValuePair<string, int>> Search(string text)
         {
             var currentNode = _rootNode;
 
-            var length = text.Length;
-            for (var i = 0; i < length; i++)
+            for (var i = 0; i < text.Length; i++)
             {
-                while (true)
+                while (currentNode != _rootNode && currentNode.GetNode(text[i]) == null)
                 {
-                    var node = currentNode.GetNode(text[i]);
-                    if (node == null)
-                    {
-                        currentNode = currentNode.Failure;
-                        if (currentNode == _rootNode)
-                        {
-                            // try to continue with the same pattern
-                            node = currentNode.GetNode(text[i]);
-                            if (node == null)
-                            {
-                                break;    
-                            }
-                        }
-                    }
-                    else
-                    {
-                        if (node.IsFinished)
-                        {
-                            foreach (var result in node.Results)
-                            {
-                                yield return new KeyValuePair<string, int>(result, i - result.Length + 1);
-                            }
-                        }
+                    currentNode = currentNode.Failure;
+                }
 
-                        currentNode = node;
-                        break;
+                var node = currentNode.GetNode(text[i]);
+                if (node != null)
+                {
+                    currentNode = node;
+
+                    if (node.IsFinished)
+                    {
+                        foreach (var result in node.Results)
+                        {
+                            yield return new KeyValuePair<string, int>(result, i - result.Length + 1);
+                        }
                     }
                 }
             }
